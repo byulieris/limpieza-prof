@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpieza Profunda Bogotá - Agendamiento & Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for clean hygiene-related icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff; /* Very soft ice blue background */
+        }
+        /* Custom scrollbar for clean feeling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bae6fd;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7dd3fc;
+        }
+        /* Custom styles for animations */
+        .glow-button {
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+            transition: all 0.3s ease;
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 25px rgba(14, 165, 233, 0.7);
+            transform: scale(1.05);
+        }
+        /* Calendar UI overrides */
+        .calendar-day-selected {
+            background-color: #0284c7 !important;
+            color: white !important;
+            font-weight: bold;
+        }
+        /* Glassmorphism preview panels */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(224, 242, 254, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Brand Navigation Bar -->
+    <header class="bg-gradient-to-r from-sky-600 via-blue-600 to-teal-600 text-white shadow-lg py-4 px-6 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-sky-600 p-2.5 rounded-full shadow-md animate-bounce">
+                    <i class="fa-solid fa-hand-sparkles text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight">Limpieza Profunda Bogotá</h1>
+                    <p class="text-xs text-sky-100 flex items-center gap-1">
+                        <i class="fa-solid fa-location-dot"></i> Servicio a Domicilio en Bogotá y Alrededores
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 bg-sky-700 bg-opacity-40 py-1.5 px-4 rounded-full border border-sky-400 border-opacity-30">
+                <span class="text-sm font-semibold text-sky-100"><i class="fa-solid fa-clock mr-1"></i> Horarios: Lun-Dom (6:00 AM - 3:00 PM)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area: Parallel View -->
+    <main class="flex-grow p-4 lg:p-6 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- ================= LEFT COLUMN: USER BOOKING INTERFACE (7 Cols) ================= -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            <div class="glass-panel rounded-3xl p-6 shadow-xl flex-grow border border-sky-100 relative overflow-hidden">
+                <!-- Decorative Clean Air Bubbles in background -->
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-sky-200 rounded-full opacity-10 blur-xl pointer-events-none"></div>
+                <div class="absolute -bottom-10 -left-10 w-52 h-52 bg-teal-200 rounded-full opacity-10 blur-xl pointer-events-none"></div>
+
+                <div class="flex justify-between items-center border-b border-sky-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-sky-900 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check text-sky-500"></i> Agende Su Servicio Residencial
+                        </h2>
+                        <p class="text-sm text-slate-500">Configure la fecha, hora y detalles de su limpieza a domicilio.</p>
+                    </div>
+                    <span class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Paso a Paso</span>
+                </div>
+
+                <!-- Custom Alert notification system inside UI -->
+                <div id="bookingAlert" class="hidden mb-4 p-4 rounded-xl border flex items-start gap-3 animate-fade-in">
+                    <span id="bookingAlertIcon" class="text-xl"></span>
+                    <div class="flex-grow">
+                        <p id="bookingAlertText" class="text-sm font-semibold"></p>
+                    </div>
+                    <button onclick="closeAlert()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Booking Steps Form -->
+                <form id="bookingForm" onsubmit="handleNewBooking(event)" class="space-y-6">
+                    
+                    <!-- Step 1: Calendar & Date Picker -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                            <span class="bg-sky-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                            Seleccione la Fecha del Servicio:
+                        </label>
+                        <div class="bg-white p-4 rounded-2xl border border-sky-100 shadow-sm">
+                            <div class="flex justify-between items-center mb-3">
+                                <button type="button" onclick="navigateMonth(-1)" class="p-1.5 rounded-lg hover:bg-sky-100 text-sky-700 transition">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <h3 id="currentMonthYear" class="font-bold text-sky-900 capitalize">Julio 2026</h3>
+                                <button type="button" onclick="navigateMonth(1)" class="p-1.5 rounded-lg hover:bg-sky-100 text-sky-700 transition">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <!-- Days of week -->
+                            <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-400 mb-1">
+                                <div>Do</div><div>Lu</div><div>Ma</div><div>Mi</div><div>Ju</div><div>Vi</div><div>Sá</div>
+                            </div>
+                            <!-- Calendar Grid -->
+                            <div id="calendarGrid" class="grid grid-cols-7 gap-1">
+                                <!-- Dynamically generated calendar days -->
+                            </div>
+                        </div>
+                        <input type="hidden" id="selectedDateInput" required>
+                    </div>
+
+                    <!-- Step 2: Service Selection & Dynamic Options Checkboxes -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-3 flex items-center gap-1.5">
+                            <span class="bg-sky-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                            Seleccione los Servicios y Detalles Especiales:
+                        </label>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- Category: Muebles -->
+                            <div class="bg-white p-4 rounded-2xl border border-sky-100 shadow-sm hover:border-sky-300 transition-all">
+                                <div class="flex items-center gap-2 mb-3 pb-1 border-b border-sky-50">
+                                    <i class="fa-solid fa-couch text-teal-500 text-lg"></i>
+                                    <h4 class="font-bold text-slate-800 text-sm">Lavar Muebles</h4>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Sillas Comunes" data-category="Muebles" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Sillas Comunes (<span class="font-semibold text-teal-600">$15,000/u</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Sillas Capitoneadas" data-category="Muebles" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Sillas Capitoneadas (<span class="font-semibold text-teal-600">$25,000/u</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Sillón" data-category="Muebles" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Sillón Personal (<span class="font-semibold text-teal-600">$60,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Poltronas" data-category="Muebles" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Poltrona Decorativa (<span class="font-semibold text-teal-600">$45,000</span>)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Category: Colchones -->
+                            <div class="bg-white p-4 rounded-2xl border border-sky-100 shadow-sm hover:border-sky-300 transition-all">
+                                <div class="flex items-center gap-2 mb-3 pb-1 border-b border-sky-50">
+                                    <i class="fa-solid fa-bed text-sky-500 text-lg"></i>
+                                    <h4 class="font-bold text-slate-800 text-sm">Lavar Colchones</h4>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Colchón Sencillo" data-category="Colchones" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Colchón Sencillo (<span class="font-semibold text-teal-600">$80,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Colchón Doble" data-category="Colchones" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Colchón Doble (<span class="font-semibold text-teal-600">$110,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Colchón Queen" data-category="Colchones" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Colchón Queen Size (<span class="font-semibold text-teal-600">$140,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Colchón King" data-category="Colchones" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Colchón King Size (<span class="font-semibold text-teal-600">$170,000</span>)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Category: Alfombras -->
+                            <div class="bg-white p-4 rounded-2xl border border-sky-100 shadow-sm hover:border-sky-300 transition-all">
+                                <div class="flex items-center gap-2 mb-3 pb-1 border-b border-sky-50">
+                                    <i class="fa-solid fa-rug text-orange-400 text-lg"></i>
+                                    <h4 class="font-bold text-slate-800 text-sm">Lavar Alfombras</h4>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Alfombra Pequeña" data-category="Alfombras" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Alfombra Pequeña (<span class="font-semibold text-teal-600">$40,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Alfombra Mediana" data-category="Alfombras" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Alfombra Mediana (<span class="font-semibold text-teal-600">$70,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Alfombra Grande" data-category="Alfombras" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Alfombra Grande/Sala (<span class="font-semibold text-teal-600">$100,000</span>)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Category: Tapicería de Automóviles -->
+                            <div class="bg-white p-4 rounded-2xl border border-sky-100 shadow-sm hover:border-sky-300 transition-all">
+                                <div class="flex items-center gap-2 mb-3 pb-1 border-b border-sky-50">
+                                    <i class="fa-solid fa-car-rear text-blue-500 text-lg"></i>
+                                    <h4 class="font-bold text-slate-800 text-sm">Tapicería Vehículos</h4>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Auto Familiar" data-category="Tapiceria" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Auto Familiar (Sedan/Hatch) (<span class="font-semibold text-teal-600">$180,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Camioneta SUV" data-category="Tapiceria" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Camioneta Familiar / SUV (<span class="font-semibold text-teal-600">$240,000</span>)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer">
+                                        <input type="checkbox" name="subService" value="Sillas Individuales Auto" data-category="Tapiceria" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4">
+                                        <span>Solo Sillas Delanteras (<span class="font-semibold text-teal-600">$90,000</span>)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Hours Selection (3 Hour intervals 6:00 AM - 3:00 PM) -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                            <span class="bg-sky-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">3</span>
+                            Seleccione un Intervalo de Hora Disponible:
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="time-slot-label block cursor-pointer">
+                                <input type="radio" name="timeSlot" value="06:00 - 09:00" class="sr-only peer" required>
+                                <div class="bg-white border border-sky-100 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 rounded-xl p-3 text-center transition-all shadow-sm">
+                                    <p class="font-bold text-sm">6:00 AM - 9:00 AM</p>
+                                    <p class="text-xs text-slate-500 peer-checked:text-sky-100">Mañana Temprano</p>
+                                </div>
+                            </label>
+                            <label class="time-slot-label block cursor-pointer">
+                                <input type="radio" name="timeSlot" value="09:00 - 12:00" class="sr-only peer" required>
+                                <div class="bg-white border border-sky-100 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 rounded-xl p-3 text-center transition-all shadow-sm">
+                                    <p class="font-bold text-sm">9:00 AM - 12:00 PM</p>
+                                    <p class="text-xs text-slate-500 peer-checked:text-sky-100">Mañana Media</p>
+                                </div>
+                            </label>
+                            <label class="time-slot-label block cursor-pointer">
+                                <input type="radio" name="timeSlot" value="12:00 - 15:00" class="sr-only peer" required>
+                                <div class="bg-white border border-sky-100 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 rounded-xl p-3 text-center transition-all shadow-sm">
+                                    <p class="font-bold text-sm">12:00 PM - 3:00 PM</p>
+                                    <p class="text-xs text-slate-500 peer-checked:text-sky-100">Tarde Inicial</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Contact Details -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-4">
+                        <label class="block text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="bg-sky-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">4</span>
+                            Información de Contacto en Bogotá:
+                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Nombre Completo</label>
+                                <input type="text" id="clientName" required placeholder="Ej. Camila Restrepo" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Número Celular</label>
+                                <input type="tel" id="clientPhone" required placeholder="Ej. 315 123 4567" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Dirección y Barrio / Localidad en Bogotá</label>
+                            <input type="text" id="clientAddress" required placeholder="Ej. Calle 140 #11-45, Cedritos - Usaquén" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                    </div>
+
+                    <!-- Submit Booking Button -->
+                    <div class="pt-2">
+                        <button type="submit" class="w-full glow-button bg-gradient-to-r from-sky-600 to-teal-500 text-white font-extrabold text-base py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 hover:from-sky-700 hover:to-teal-600 transition">
+                            <i class="fa-solid fa-circle-check"></i> CONFIRMAR MI AGENDAMIENTO
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= RIGHT COLUMN: ADMIN DASHBOARD PANEL (5 Cols) ================= -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- ADMIN STATUS CARD: Real-time query counts -->
+            <div class="glass-panel rounded-3xl p-6 shadow-xl border border-sky-100">
+                <div class="flex justify-between items-center border-b border-sky-100 pb-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-sky-950 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-teal-500"></i> Panel de Control (Admin)
+                        </h2>
+                        <p class="text-xs text-slate-500">Conteo en tiempo real de consultas y solicitudes</p>
+                    </div>
+                    <span class="bg-teal-100 text-teal-800 text-xs font-bold px-2 py-1 rounded-full animate-pulse">Sincronizado</span>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-100 text-center">
+                        <p class="text-xs font-semibold text-sky-700 uppercase tracking-wider mb-1">Citas Agendadas</p>
+                        <p id="statTotalBookings" class="text-3xl font-extrabold text-sky-900">0</p>
+                    </div>
+                    <div class="bg-teal-50 p-3.5 rounded-2xl border border-teal-100 text-center">
+                        <p class="text-xs font-semibold text-teal-700 uppercase tracking-wider mb-1">Total Estimado</p>
+                        <p id="statEstimatedRevenue" class="text-2xl font-extrabold text-teal-900">$0</p>
+                    </div>
+                </div>
+
+                <!-- Categories Counter Display (Specific lists) -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Solicitudes por Categoría:</h3>
+                    
+                    <!-- Wash Furniture category stats -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-couch text-teal-500 w-4"></i> Lavado de Muebles
+                            </span>
+                            <span id="counterFurniture" class="text-teal-700">0 consultas</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="barFurniture" class="bg-teal-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Mattress Wash stats -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bed text-sky-500 w-4"></i> Lavado de Colchones
+                            </span>
+                            <span id="counterMattresses" class="text-sky-700">0 consultas</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="barMattresses" class="bg-sky-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Carpet stats -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-rug text-amber-500 w-4"></i> Lavado de Alfombras
+                            </span>
+                            <span id="counterCarpets" class="text-amber-700">0 consultas</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="barCarpets" class="bg-amber-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Car Upholstery stats -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-car-rear text-blue-500 w-4"></i> Tapicería de Autos
+                            </span>
+                            <span id="counterTapiceria" class="text-blue-700">0 consultas</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="barTapiceria" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- System Config simulator -->
+                <div class="mt-6 pt-5 border-t border-sky-100">
+                    <h3 class="text-sm font-bold text-sky-900 mb-3"><i class="fa-solid fa-gears mr-1"></i> Configuración de Turnos</h3>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-500 mb-1">Hora Apertura</label>
+                            <select id="configOpeningHour" onchange="simulateConfigChange()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5">
+                                <option value="06:00" selected>06:00 AM (Por defecto)</option>
+                                <option value="07:00">07:00 AM</option>
+                                <option value="08:00">08:00 AM</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-500 mb-1">Hora Cierre</label>
+                            <select id="configClosingHour" onchange="simulateConfigChange()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5">
+                                <option value="15:00" selected>03:00 PM (Por defecto)</option>
+                                <option value="16:00">04:00 PM</option>
+                                <option value="18:00">06:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LIVE BOOKING LIST (Interactive list for Admin simulation) -->
+            <div class="glass-panel rounded-3xl p-6 shadow-xl border border-sky-100 flex-grow flex flex-col max-h-[480px]">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-bold text-sky-950 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check text-sky-500"></i> Registro de Turnos del Día
+                    </h3>
+                    <button onclick="clearAllData()" class="text-xs text-rose-500 hover:text-rose-700 font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> Limpiar Todo
+                    </button>
+                </div>
+
+                <div id="bookingsListContainer" class="space-y-3 overflow-y-auto flex-grow pr-1">
+                    <!-- Dynamic simulated booking items list -->
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FLOATING ACTION BUTTON (FAB) & PORTABLE CATALOG MODAL -->
+    <!-- Circular glowing Floating Button with detailed info -->
+    <button onclick="toggleServiceCatalog()" class="fixed bottom-6 right-6 z-50 bg-gradient-to-tr from-cyan-500 to-sky-500 text-white rounded-full p-4 hover:scale-110 active:scale-95 transition-all shadow-xl hover:shadow-cyan-300/50 flex items-center gap-2 group">
+        <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-out whitespace-nowrap text-sm font-bold tracking-wide">
+            Ver Servicios Bogotá
+        </span>
+        <i class="fa-solid fa-soap text-2xl animate-spin-slow"></i>
+    </button>
+
+    <!-- Modal backdrop with details -->
+    <div id="serviceCatalogModal" class="fixed inset-0 bg-slate-900 bg-opacity-50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-opacity duration-300">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-sky-100 p-6 transform translate-y-4 transition-transform duration-300">
+            
+            <div class="flex justify-between items-center border-b border-sky-100 pb-4 mb-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sparkles text-sky-500 text-xl"></i>
+                    <h3 class="text-xl font-black text-sky-950">Portafolio de Servicios</h3>
+                </div>
+                <button onclick="toggleServiceCatalog()" class="bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 p-1.5 rounded-full transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-4">Portafolio oficial de "Limpieza Profunda Bogotá". Ofrecemos sanitización e inyección-succión de última tecnología a domicilio en Bogotá, Chía, Soacha, Cajicá y alrededores.</p>
+
+            <!-- Catalogue list of items -->
+            <div class="space-y-4">
+                
+                <!-- Furniture wash detail -->
+                <div class="flex gap-3 bg-sky-50 p-3 rounded-2xl border border-sky-100">
+                    <div class="bg-white rounded-xl p-2.5 flex items-center justify-center text-teal-600 h-12 w-12 shrink-0 shadow-sm">
+                        <i class="fa-solid fa-couch text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-sky-950">Lavado Profesional de Muebles</h4>
+                        <p class="text-xs text-slate-600">Elimina el 99% de ácaros, polvo y malos olores. Limpieza a vapor profunda e inyección-succión para poltronas, sillones y sillas normales o capitoneadas.</p>
+                    </div>
+                </div>
+
+                <!-- Mattresses wash detail -->
+                <div class="flex gap-3 bg-sky-50 p-3 rounded-2xl border border-sky-100">
+                    <div class="bg-white rounded-xl p-2.5 flex items-center justify-center text-sky-600 h-12 w-12 shrink-0 shadow-sm">
+                        <i class="fa-solid fa-bed text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-sky-950">Lavado de Colchones (Sencillo, Doble, Queen, King)</h4>
+                        <p class="text-xs text-slate-600">Desinfección con tecnología UV-C y lavado profundo por humedad controlada de rápido secado. Protege tu espalda y tu salud respiratoria.</p>
+                    </div>
+                </div>
+
+                <!-- Carpet wash detail -->
+                <div class="flex gap-3 bg-sky-50 p-3 rounded-2xl border border-sky-100">
+                    <div class="bg-white rounded-xl p-2.5 flex items-center justify-center text-amber-500 h-12 w-12 shrink-0 shadow-sm">
+                        <i class="fa-solid fa-rug text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-sky-950">Lavado de Alfombras Decorativas</h4>
+                        <p class="text-xs text-slate-600">Recupera el brillo, textura y color de tus alfombras nacionales o importadas. Tratamientos específicos según el tipo de fibra.</p>
+                    </div>
+                </div>
+
+                <!-- Auto wash detail -->
+                <div class="flex gap-3 bg-sky-50 p-3 rounded-2xl border border-sky-100">
+                    <div class="bg-white rounded-xl p-2.5 flex items-center justify-center text-blue-500 h-12 w-12 shrink-0 shadow-sm">
+                        <i class="fa-solid fa-car-rear text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-sky-950">Tapicería de Vehículos Familiares</h4>
+                        <p class="text-xs text-slate-600">Lavado de cojinería, techo, alfombra y paneles de puertas para revivir el interior de tu auto o camioneta SUV familiar.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-sky-100 text-center">
+                <button onclick="toggleServiceCatalog()" class="w-full bg-sky-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs hover:bg-sky-700 transition">
+                    Cerrar y Agendar Ahora
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-sky-950 text-sky-200 py-6 px-6 mt-8 border-t border-sky-900">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left text-xs">
+            <div>
+                <p class="font-bold text-white text-sm">Limpieza Profunda Bogotá Ltda.</p>
+                <p class="mt-0.5">Especialistas en lavado, sanitización y recuperación de textiles.</p>
+            </div>
+            <div class="text-sky-300">
+                <p>&copy; 2026 Todos los derechos reservados. Nit: 900.345.122-1</p>
+                <p class="mt-0.5">Diseñado para Microempresas Colombianas con estándares de alta higiene.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        // Global state of scheduled appointments (With simulated seed data)
+        let bookings = [
+            {
+                id: 1,
+                clientName: "Andrea Gómez",
+                clientPhone: "311 445 6678",
+                clientAddress: "Calle 100 #15-30, Chico - Chapinero",
+                date: "2026-07-20",
+                timeSlot: "09:00 - 12:00",
+                services: ["Colchón Doble", "Sillas Capitoneadas"],
+                categories: ["Colchones", "Muebles"],
+                estimatedPrice: 135000,
+                status: "Confirmado"
+            },
+            {
+                id: 2,
+                clientName: "Carlos Pérez",
+                clientPhone: "316 789 1234",
+                clientAddress: "Cra 7a #147-22, Cedritos - Usaquén",
+                date: "2026-07-21",
+                timeSlot: "06:00 - 09:00",
+                services: ["Auto Familiar"],
+                categories: ["Tapiceria"],
+                estimatedPrice: 180000,
+                status: "Confirmado"
+            },
+            {
+                id: 3,
+                clientName: "Marta Rodríguez",
+                clientPhone: "320 456 9871",
+                clientAddress: "Transversal 60 #115-40, Pontevedra - Suba",
+                date: "2026-07-22",
+                timeSlot: "12:00 - 15:00",
+                services: ["Alfombra Mediana"],
+                categories: ["Alfombras"],
+                estimatedPrice: 70000,
+                status: "Confirmado"
+            }
+        ];
+
+        // Service catalog prices for real-time calculations
+        const priceCatalog = {
+            "Sillas Comunes": 15000,
+            "Sillas Capitoneadas": 25000,
+            "Sillón": 60000,
+            "Poltronas": 45000,
+            "Colchón Sencillo": 80000,
+            "Colchón Doble": 110000,
+            "Colchón Queen": 140000,
+            "Colchón King": 170000,
+            "Alfombra Pequeña": 40000,
+            "Alfombra Mediana": 70000,
+            "Alfombra Grande": 100000,
+            "Auto Familiar": 180000,
+            "Camioneta SUV": 240000,
+            "Solo Sillas Delanteras": 9000
+        };
+
+        // Date controller variables
+        let currentDate = new Date(2026, 6, 19); // Default starts July 19, 2026
+        let selectedDateString = "2026-07-19";
+
+        // On screen loads
+        window.onload = function() {
+            initCalendar();
+            updateAdminPanel();
+            renderBookingsList();
+        };
+
+        // Custom interactive calendar drawer
+        function initCalendar() {
+            const monthsNames = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+            document.getElementById('currentMonthYear').textContent = `${monthsNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = "";
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Find first day of the month & total days
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            // Empty spaces before first day
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = "text-center py-2 text-slate-300 text-xs";
+                emptyCell.innerText = "";
+                grid.appendChild(emptyCell);
+            }
+
+            // Populate days of month
+            for (let day = 1; day <= totalDays; day++) {
+                const dayBtn = document.createElement('button');
+                dayBtn.type = "button";
+                
+                // ISO String format
+                const currentMonthFormatted = (month + 1).toString().padStart(2, '0');
+                const currentDayFormatted = day.toString().padStart(2, '0');
+                const dateStr = `${year}-${currentMonthFormatted}-${currentDayFormatted}`;
+
+                dayBtn.className = "py-2 text-center text-xs rounded-xl font-medium transition-all hover:bg-sky-100 text-slate-700 relative";
+                dayBtn.innerText = day;
+                dayBtn.setAttribute('data-date', dateStr);
+
+                // Check if this day is in the past (Simulated based on July 19, 2026)
+                const thisDayObj = new Date(year, month, day);
+                const simulatedToday = new Date(2026, 6, 19);
+
+                if (thisDayObj < simulatedToday) {
+                    dayBtn.disabled = true;
+                    dayBtn.className += " opacity-25 cursor-not-allowed";
+                } else {
+                    dayBtn.onclick = function() { selectDate(dateStr); };
+                }
+
+                // If selected date is currently this one
+                if (dateStr === selectedDateString) {
+                    dayBtn.classList.add('calendar-day-selected');
+                }
+
+                grid.appendChild(dayBtn);
+            }
+
+            // Update form input
+            document.getElementById('selectedDateInput').value = selectedDateString;
+        }
+
+        // Change calendar month view
+        function navigateMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            initCalendar();
+        }
+
+        // Action when user clicks a date on calendar
+        function selectDate(dateStr) {
+            selectedDateString = dateStr;
+            document.getElementById('selectedDateInput').value = dateStr;
+            
+            // Highlight selected day on grid
+            const allDays = document.querySelectorAll('#calendarGrid button');
+            allDays.forEach(btn => {
+                btn.classList.remove('calendar-day-selected');
+                if (btn.getAttribute('data-date') === dateStr) {
+                    btn.classList.add('calendar-day-selected');
+                }
+            });
+
+            showAlert("success", `Fecha seleccionada con éxito: <strong>${formatDateSpanish(dateStr)}</strong>.`);
+        }
+
+        // Format ISO date into reader-friendly Spanish
+        function formatDateSpanish(dateStr) {
+            const parts = dateStr.split('-');
+            const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return dateObj.toLocaleDateString('es-ES', options);
+        }
+
+        // Toggle the Floating service catalog modal
+        function toggleServiceCatalog() {
+            const modal = document.getElementById('serviceCatalogModal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.querySelector('div').classList.remove('translate-y-4');
+                }, 10);
+            } else {
+                modal.querySelector('div').classList.add('translate-y-4');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Calculate totals and updates categories statistics
+        function updateAdminPanel() {
+            let totalBookings = bookings.length;
+            let totalEstimatedRevenue = 0;
+
+            let counts = {
+                "Muebles": 0,
+                "Colchones": 0,
+                "Alfombras": 0,
+                "Tapiceria": 0
+            };
+
+            bookings.forEach(b => {
+                totalEstimatedRevenue += b.estimatedPrice;
+                if (b.categories) {
+                    b.categories.forEach(cat => {
+                        if (counts[cat] !== undefined) {
+                            counts[cat]++;
+                        }
+                    });
+                }
+            });
+
+            // Set simple numeric labels
+            document.getElementById('statTotalBookings').innerText = totalBookings;
+            document.getElementById('statEstimatedRevenue').innerText = `$${totalEstimatedRevenue.toLocaleString('es-CO')}`;
+
+            // Specific category display numbers
+            document.getElementById('counterFurniture').innerText = `${counts["Muebles"]} solicitudes`;
+            document.getElementById('counterMattresses').innerText = `${counts["Colchones"]} solicitudes`;
+            document.getElementById('counterCarpets').innerText = `${counts["Alfombras"]} solicitudes`;
+            document.getElementById('counterTapiceria').innerText = `${counts["Tapiceria"]} solicitudes`;
+
+            // Adjust width percentage bars visually
+            const maxVal = Math.max(...Object.values(counts), 1); // Avoid division by zero
+            document.getElementById('barFurniture').style.width = `${(counts["Muebles"] / maxVal) * 100}%`;
+            document.getElementById('barMattresses').style.width = `${(counts["Colchones"] / maxVal) * 100}%`;
+            document.getElementById('barCarpets').style.width = `${(counts["Alfombras"] / maxVal) * 100}%`;
+            document.getElementById('barTapiceria').style.width = `${(counts["Tapiceria"] / maxVal) * 100}%`;
+        }
+
+        // Update the active items table on screen
+        function renderBookingsList() {
+            const container = document.getElementById('bookingsListContainer');
+            container.innerHTML = "";
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <i class="fa-solid fa-calendar-xmark text-3xl mb-2 text-slate-300"></i>
+                        <p class="text-xs">No hay agendamientos para el día de hoy.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render current array backwards so newest shows on top
+            bookings.slice().reverse().forEach(b => {
+                const serviceBadges = b.services.map(s => 
+                    `<span class="bg-sky-100 text-sky-800 text-[10px] font-semibold px-2 py-0.5 rounded-full">${s}</span>`
+                ).join(' ');
+
+                const card = document.createElement('div');
+                card.className = "bg-white p-3.5 rounded-2xl border border-sky-50 shadow-sm hover:border-sky-200 transition relative group";
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <div>
+                            <h4 class="font-extrabold text-sm text-sky-950">${b.clientName}</h4>
+                            <p class="text-xs text-slate-500 font-medium">Cel: ${b.clientPhone}</p>
+                        </div>
+                        <span class="bg-teal-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg">${b.timeSlot}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 mb-2 font-medium">
+                        <i class="fa-solid fa-location-dot text-rose-400"></i> ${b.clientAddress}
+                    </div>
+                    <div class="text-xs text-slate-500 mb-3 font-medium">
+                        <i class="fa-regular fa-calendar-days text-sky-400"></i> ${formatDateSpanish(b.date)}
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                        ${serviceBadges}
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-slate-50">
+                        <span class="text-xs font-bold text-teal-600">$${b.estimatedPrice.toLocaleString('es-CO')}</span>
+                        <div class="flex gap-2 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="deleteBooking(${b.id})" class="text-rose-500 hover:text-rose-700 font-semibold text-xs flex items-center gap-1 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg transition" title="Cancelar Cita">
+                                <i class="fa-solid fa-xmark"></i> Cancelar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Process a new scheduled deep clean from user form
+        function handleNewBooking(event) {
+            event.preventDefault();
+
+            // Gather inputs
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const address = document.getElementById('clientAddress').value.trim();
+            const date = document.getElementById('selectedDateInput').value;
+            
+            // Get selected timeslot radio
+            const timeSlotRadio = document.querySelector('input[name="timeSlot"]:checked');
+            if (!timeSlotRadio) {
+                showAlert("error", "Por favor seleccione un intervalo de hora de servicio.");
+                return;
+            }
+            const timeSlot = timeSlotRadio.value;
+
+            // Get checked subservices and trace categories
+            const checkboxes = document.querySelectorAll('input[name="subService"]:checked');
+            if (checkboxes.length === 0) {
+                showAlert("error", "Debe marcar al menos una opción de servicio (muebles, colchones, tapicería o alfombras).");
+                return;
+            }
+
+            let selectedServices = [];
+            let selectedCategories = new Set();
+            let totalCost = 0;
+
+            checkboxes.forEach(chk => {
+                const val = chk.value;
+                const cat = chk.getAttribute('data-category');
+                selectedServices.push(val);
+                selectedCategories.add(cat);
+                
+                // Add up prices
+                if (priceCatalog[val]) {
+                    totalCost += priceCatalog[val];
+                }
+            });
+
+            // Create booking object
+            const newBooking = {
+                id: Date.now(), // Unique temporary timestamp id
+                clientName: name,
+                clientPhone: phone,
+                clientAddress: address,
+                date: date,
+                timeSlot: timeSlot,
+                services: selectedServices,
+                categories: Array.from(selectedCategories),
+                estimatedPrice: totalCost,
+                status: "Confirmado"
+            };
+
+            // Push into array state
+            bookings.push(newBooking);
+
+            // Refreshes the display and stats counters
+            updateAdminPanel();
+            renderBookingsList();
+
+            // Visual celebration and reset
+            showAlert("success", `<strong>¡Excelente!</strong> Cita agendada para el día <strong>${formatDateSpanish(date)}</strong> de <strong>${timeSlot}</strong>. Costo estimado: $${totalCost.toLocaleString('es-CO')}.`);
+            
+            // Reset form
+            document.getElementById('bookingForm').reset();
+            // Default select date
+            selectedDateString = "2026-07-19";
+            initCalendar();
+        }
+
+        // Trigger simulation of config edits
+        function simulateConfigChange() {
+            const op = document.getElementById('configOpeningHour').value;
+            const cl = document.getElementById('configClosingHour').value;
+            showAlert("success", `Horarios del sistema actualizados temporalmente. Nueva jornada activa: <strong>${op} a ${cl}</strong>.`);
+        }
+
+        // Delete a scheduled row
+        function deleteBooking(id) {
+            bookings = bookings.filter(b => b.id !== id);
+            updateAdminPanel();
+            renderBookingsList();
+            showAlert("error", "El agendamiento ha sido removido del sistema.");
+        }
+
+        // Clear all active simulation rows
+        function clearAllData() {
+            bookings = [];
+            updateAdminPanel();
+            renderBookingsList();
+            showAlert("error", "Se han borrado todos los turnos registrados de la base de datos.");
+        }
+
+        // Show modular clean text block warnings
+        function showAlert(type, text) {
+            const alertBox = document.getElementById('bookingAlert');
+            const alertText = document.getElementById('bookingAlertText');
+            const alertIcon = document.getElementById('bookingAlertIcon');
+
+            alertBox.classList.remove('hidden', 'bg-green-50', 'border-green-200', 'text-green-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800');
+
+            if (type === "success") {
+                alertBox.classList.add('bg-green-50', 'border-green-200', 'text-green-800');
+                alertIcon.innerHTML = `<i class="fa-solid fa-circle-check text-green-500"></i>`;
+            } else {
+                alertBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                alertIcon.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-500"></i>`;
+            }
+
+            alertText.innerHTML = text;
+            alertBox.classList.remove('hidden');
+
+            // Auto-dismiss alert after 8 seconds
+            setTimeout(() => {
+                closeAlert();
+            }, 8000);
+        }
+
+        // Close dialog alert
+        function closeAlert() {
+            document.getElementById('bookingAlert').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
